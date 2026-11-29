@@ -1067,10 +1067,13 @@ function buildChapters() {
   CHAPTER_SEASONS.forEach(wireChapter);
 }
 
-// STANLEY CUP LOGO in each season's recap. Save one PNG per season in the images folder, named
-//   images/<season>_Stanley-Cup.png       for example  images/2021-22_Stanley-Cup.png
-// (same season prefix as the trading cards). Until a season's file is there, a drawn placeholder cup shows.
+// STANLEY CUP LOGO in each season's recap.
+// Save one PNG per season in the images folder, named:
+//   images/<season>_Stanley-Cup.png   e.g. images/2021-22_Stanley-Cup.png
+// (same season prefix as the trading cards). Until a season's file loads,
+// a drawn placeholder cup shows.
 const CUP_IMG = season => `images/${season}_Stanley-Cup.png`;
+
 const CUP_PLACEHOLDER = `<svg class="ch-cup-ph" viewBox="0 0 120 170" aria-hidden="true" focusable="false">
     <path class="cup-bowl" d="M20 14 H100 Q100 46 72 52 L72 60 H48 L48 52 Q20 46 20 14 Z"/>
     <rect class="cup-band" x="44" y="60" width="32" height="10" rx="2"/>
@@ -1081,12 +1084,15 @@ const CUP_PLACEHOLDER = `<svg class="ch-cup-ph" viewBox="0 0 120 170" aria-hidde
     <path class="cup-line" d="M26 136 H94 M26 146 H94 M32 92 H88 M38 112 H82"/>
     <ellipse class="cup-rim" cx="60" cy="14" rx="40" ry="6"/>
   </svg>`;
+
 function cupFigure(season) {
   const cup = CUP[season];
   return `<figure class="ch-cup">
       ${CUP_PLACEHOLDER}
-      <img class="ch-cup-img" src="${CUP_IMG(season)}" alt="${season} Stanley Cup logo. ${esc(TEAMS[cup] || cup)} won the Cup."
-        onload="this.closest('.ch-cup').classList.add('has-logo')" onerror="this.remove()">
+      <img class="ch-cup-img" src="${CUP_IMG(season)}"
+        alt="${season} Stanley Cup logo. ${esc(TEAMS[cup] || cup)} won the Cup."
+        onload="this.closest('.ch-cup').classList.add('has-logo')"
+        onerror="this.remove()">
       <figcaption class="ch-cup-tag">Cup logo coming</figcaption>
     </figure>`;
 }
