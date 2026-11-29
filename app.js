@@ -1093,7 +1093,6 @@ function cupFigure(season) {
         alt="${season} Stanley Cup logo. ${esc(TEAMS[cup] || cup)} won the Cup."
         onload="this.closest('.ch-cup').classList.add('has-logo')"
         onerror="this.remove()">
-      <figcaption class="ch-cup-tag">Cup logo coming</figcaption>
     </figure>`;
 }
 
