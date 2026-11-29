@@ -1085,7 +1085,7 @@ function cupFigure(season) {
   const cup = CUP[season];
   return `<figure class="ch-cup">
       ${CUP_PLACEHOLDER}
-      <img class="ch-cup-img" src="${CUP_IMG(season)}" alt="${season} Stanley Cup logo. ${esc(TEAMS[cup] || cup)} won the Cup." loading="lazy"
+      <img class="ch-cup-img" src="${CUP_IMG(season)}" alt="${season} Stanley Cup logo. ${esc(TEAMS[cup] || cup)} won the Cup."
         onload="this.closest('.ch-cup').classList.add('has-logo')" onerror="this.remove()">
       <figcaption class="ch-cup-tag">Cup logo coming</figcaption>
     </figure>`;
