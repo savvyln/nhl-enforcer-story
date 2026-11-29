@@ -672,7 +672,7 @@ function renderLog() {
    --------------------------------------------------------------------- */
 const VIEWS = [
   { id: "decline",  title: "Playoff fights per season", enter: enterDecline },
-  { id: "rink",     title: "Every team that fought" },
+  { id: "rink",     title: "Every team that fought, on the ice" },
   { id: "mirage",   title: "Four well-known fighters, five playoff runs" },
   { id: "regulars", title: "Who fights: ice time against penalty minutes" },
   { id: "clock",    title: "When in the game fights break out" },
