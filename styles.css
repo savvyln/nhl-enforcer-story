@@ -404,7 +404,7 @@ html { scroll-behavior: smooth; }
 
 /* ---- part 2: the title block below the intro ---- */
 .hero-inner { max-width: 1360px; margin: 0 auto; padding: clamp(3rem, 10svh, 6rem) clamp(1rem, 5vw, 4rem); }
-.hero-copy { max-width: 60rem; }
+.hero-copy { max-width: 100%; }
 .hero h1 {
   font-family: var(--font-display);
   font-weight: 700;
@@ -412,7 +412,7 @@ html { scroll-behavior: smooth; }
   line-height: 1;
   letter-spacing: -0.005em;
   margin: 0 0 1.25rem;
-  max-width: 20ch;
+  max-width: 25ch;
 }
 .hero-lede {
   font-family: var(--font-display);
@@ -423,6 +423,7 @@ html { scroll-behavior: smooth; }
   margin-top: 0; margin-bottom: 1rem;
 }
 .hero-sub { font-family: var(--font-ui); max-width: 36rem; font-size: 1.3rem; line-height: 1.45; margin-top: 0; margin-bottom: 1rem; }
+.hero-link { font-family: var(--font-ui); max-width: 36rem; font-size: 1.3rem; line-height: 1.45; margin-top: 0; margin-bottom: 1rem; }
 .hero-note { font-family: var(--font-ui); font-size: 0.85rem; color: var(--muted); margin: 0; }
 
 /* =====================================================================
@@ -435,7 +436,7 @@ html { scroll-behavior: smooth; }
   grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
   gap: clamp(1.5rem, 4vw, 4rem);
   max-width: 1360px;
-  margin: 0 auto;
+  margin: 20px auto;
   padding: 0 clamp(1rem, 3vw, 2.5rem);
 }
 
@@ -477,7 +478,7 @@ html { scroll-behavior: smooth; }
 
 /* The Fighter file step: hidden until a card is clicked, and not numbered, so the other steps keep 1 to 7. */
 .step[hidden] { display: none; }
-.step-fighter { scroll-margin-top: 8vh; }
+.step-fighter { scroll-margin-top: 2vh; }
 .step-fighter h2::before { counter-increment: none; content: "\2605"; content: "\2605" / ""; }
 .step-fighter h2:focus { outline: none; }
 .fighter-card { margin: 0.25rem 0 1.1rem; }
@@ -528,7 +529,7 @@ html { scroll-behavior: smooth; }
   font-family: var(--font-ui);
 }
 
-.panel-head { padding: 0.8rem 1.1rem 0; filter: drop-shadow(1px 2px 1.5px rgba(0, 31, 51, 0.35)); }
+.panel-head { padding: 5rem 1.1rem 0; filter: drop-shadow(1px 2px 1.5px rgba(0, 31, 51, 0.35)); }
 .panel-head h3 {
   display: inline-block;
   max-width: 100%;
@@ -803,7 +804,7 @@ body[data-tone="dark"] .player-chip b, body[data-tone="red"] .player-chip b { co
   --art-w: clamp(5.5rem, calc((100vh - 25rem) * 5 / 7), min(19rem, 42vw));
   --art-w: clamp(5.5rem, calc((100dvh - 25rem) * 5 / 7), min(19rem, 42vw));
   width: calc(var(--art-w) * 2 + var(--gap) + 2.6rem);
-  max-width: 96vw;
+  max-width: 98vw;
   max-height: 98vh;
   max-height: 98dvh;
   padding: 0;
@@ -858,7 +859,7 @@ body[data-tone="dark"] .player-chip b, body[data-tone="red"] .player-chip b { co
 
 /* short but wide screens (laptops, phones on their side): each card puts its facts beside it instead of
    underneath, so the cards can use the full height. Card width is also capped by the screen width. */
-@media (min-width: 520px) and (max-height: 760px) {
+@media (min-width: 600px) and (max-height: 760px) {
   .card-modal {
     --info-w: 8.5rem;
     --art-w: clamp(4.5rem, calc((100vh - 14rem) * 5 / 7), calc(48vw - 11rem));
@@ -878,16 +879,19 @@ body[data-tone="dark"] .player-chip b, body[data-tone="red"] .player-chip b { co
 
 
 /* =====================================================================
-   CARD DECK
+   CARD DECK ("Meet the fighters", the last section before the footer)
    A navy section with a huge headline behind a fanned stack of trading cards.
    --cw is the card width; --fan scales how far the cards spread (smaller on phones).
+   .deck.is-row switches to the Row view (see DECK / ROW below); the Deck / Row toggle and
+   the Shuffle button are .deck-tools.
    ===================================================================== */
 .deck {
   /* Sized to fit one screen. The headline is limited by width and height, and the card width
      (--cw) is whatever height is left after the headline, the name, the slider and the hint,
      so the whole section sits inside the viewport on any screen. */
   --tf: clamp(2.2rem, min(7.6vw, 11svh), 8rem);
-  --cw: clamp(7rem, min(26vw, calc((100svh - 17rem - var(--tf) * 0.4) / 1.75)), 20rem);
+  --cw: clamp(7rem, min(26vw, calc((100svh - 20.5rem - var(--tf)) / 1.75)), 20rem);
+  --rw: clamp(7.5rem, min(15vw, calc((100svh - 21rem - var(--tf)) / 1.4)), 13rem);   /* card width in the Row view */
   --fan: 1;
   position: relative;
   overflow: clip;
@@ -901,7 +905,7 @@ body[data-tone="dark"] .player-chip b, body[data-tone="red"] .player-chip b { co
 }
 .deck-title {
   position: relative; z-index: 0;
-  margin: 0 0 calc(var(--tf) * -0.5);
+  margin: 0 0 0.7rem;
   padding-inline: clamp(1rem, 4vw, 3rem);
   font-family: var(--font-display);
   font-weight: 700;
@@ -981,14 +985,72 @@ body[data-tone="dark"] .player-chip b, body[data-tone="red"] .player-chip b { co
 .deck-hint { margin: 0.8rem auto 0; padding-inline: 1rem; font-family: var(--font-ui); font-size: 0.85rem; color: rgba(233, 224, 195, 0.7); }
 .deck-hint output { font-weight: 600; color: var(--cream); }
 
+/* ---- ROW / DECK toggle and SHUFFLE, just under the "Meet the fighters" headline ----
+   Lined up with the headline's left edge. Cream outlines on navy; the active view is filled cream,
+   like the List / Cards toggle in the fight log. */
+.deck-tools {
+  position: relative; z-index: 2;
+  display: flex; flex-wrap: wrap; justify-content: flex-start; align-items: center; gap: 0.6rem;
+  margin: 0 0 0.4rem; padding-inline: clamp(1rem, 4vw, 3rem);
+}
+.deck-toggle { display: inline-flex; border: 2px solid var(--cream); border-radius: 999px; overflow: hidden; }
+.deck-toggle button, .deck-shuffle {
+  display: inline-flex; align-items: center; gap: 0.4rem;
+  padding: 0.3rem 0.9rem; border: 0; background: transparent; color: var(--cream);
+  font: 700 0.85rem var(--font-ui); cursor: pointer;
+}
+.deck-toggle button + button { border-left: 2px solid var(--cream); }
+.deck-toggle button:hover { background: rgba(233, 224, 195, 0.15); }
+.deck-toggle button[aria-pressed="true"] { background: var(--cream); color: var(--navy-fixed); }
+.deck-toggle button:focus-visible { outline: 3px solid var(--aqua); outline-offset: -3px; }
+.deck-shuffle { border-radius: 2px; background: var(--red-deep-fixed); color: var(--paper-fixed); transform: rotate(-1deg); }
+.deck-shuffle:hover { background: var(--cream); color: var(--navy-fixed); }
+.deck-shuffle:focus-visible { outline: 3px solid var(--cream); outline-offset: 3px; }
+.deck-shuffle.is-spinning svg { animation: deck-spin 0.5s ease; }
+@keyframes deck-spin { 50% { transform: scaleX(-1); } }
+/* the card Shuffle lands on gives a little pop (on the art, so the card's own position is untouched) */
+.deck-card.is-shuffled > .tcard-art { animation: deck-pop 0.7s cubic-bezier(0.2, 1.4, 0.4, 1); }
+@keyframes deck-pop { 0% { transform: scale(0.85) rotate(-6deg); } 60% { transform: scale(1.06) rotate(2deg); } 100% { transform: none; } }
+
+/* ---- DECK / ROW: the Row view ----
+   Every card side by side in one row that scrolls sideways (with the mouse wheel, a trackpad, a swipe,
+   the slider or the arrow keys). The picked card (.is-front) is raised and outlined in cream.
+   --rw is the card width in this view. */
+.deck.is-row .deck-stage { width: 100%; height: auto; }
+.deck.is-row .deck-cards {
+  position: relative; inset: auto;
+  display: flex; gap: clamp(0.6rem, 1.4vw, 1.1rem);
+  overflow-x: auto; overflow-y: hidden; overscroll-behavior-x: contain;
+  padding: 1.3rem clamp(1rem, 4vw, 3rem) 1.2rem;
+  scrollbar-width: thin; scrollbar-color: rgba(233, 224, 195, 0.5) transparent;
+}
+.deck.is-row .deck-card {
+  position: relative; left: auto; top: auto; flex: none;
+  width: var(--rw); transform: none; opacity: 1;
+  transition: transform 0.25s ease;
+  cursor: pointer; touch-action: auto;
+}
+.deck.is-row .deck-card .tcard-art,
+.deck.is-row .deck-card .tcard-ph { box-shadow: 0 0.4rem 0.8rem rgba(0, 0, 0, 0.45); }
+.deck.is-row .deck-card:hover:not(.is-front) { transform: translateY(-0.35rem); }
+.deck.is-row .deck-card.is-front { transform: translateY(-0.9rem); cursor: pointer; }
+.deck.is-row .deck-card.is-front .tcard-art { outline: 3px solid var(--cream); outline-offset: 3px; }
+@media (prefers-reduced-motion: reduce) {
+  .deck-card.is-shuffled > .tcard-art, .deck-shuffle.is-spinning svg { animation: none; }
+  .deck.is-row .deck-card { transition: none; }
+}
+
 @media (max-width: 700px) {
   /* the headline wraps to two lines here, so it takes more of the height */
-  .deck { --tf: clamp(2.2rem, min(13vw, 8svh), 5rem); --cw: clamp(7rem, min(58vw, calc((100svh - 19.5rem - var(--tf) * 1.7) / 1.75)), 16rem); --fan: 0.55; }
-  .deck-title { line-height: 0.92; margin-bottom: calc(var(--tf) * -0.25); }
+  .deck { --tf: clamp(2.2rem, min(13vw, 8svh), 5rem); --cw: clamp(7rem, min(58vw, calc((100svh - 23rem - var(--tf) * 1.85) / 1.75)), 16rem); --rw: clamp(7rem, 38vw, 11rem); --fan: 0.55; }
+  .deck-title { line-height: 0.92; }
 }
 /* short screens (laptops with toolbars, phones on their side): tighten everything */
 @media (max-height: 520px) {
-  .deck { --tf: clamp(1.6rem, 8svh, 3rem); --cw: clamp(6rem, calc((100svh - 9rem - var(--tf) * 0.4) / 1.75), 20rem); padding-top: 0.6rem; padding-bottom: 0.6rem; }
+  .deck { --tf: clamp(1.6rem, 8svh, 3rem); --cw: clamp(6rem, calc((100svh - 12rem - var(--tf)) / 1.75), 20rem); --rw: clamp(5.5rem, calc((100svh - 12rem - var(--tf)) / 1.4), 11rem); padding-top: 0.6rem; padding-bottom: 0.6rem; }
+  .deck-title { margin-bottom: 0.3rem; }
+  .deck-tools { margin-bottom: 0.1rem; }
+  .deck-toggle button, .deck-shuffle { padding-block: 0.15rem; }
   .deck-caption { min-height: 2.6rem; margin-top: 0.3rem; }
   .deck-name { font-size: 1.2rem; }
   .deck-meta { font-size: 0.85rem; margin-top: 0.1rem; }
@@ -1216,7 +1278,7 @@ body[data-tone="dark"] .player-chip b, body[data-tone="red"] .player-chip b { co
 
 /* =====================================================================
    RINK GUIDE ("How to read the rink")
-   A cream section between the card deck and the first season. Text on the left, a labeled rink
+   A cream section just before the first season. Text on the left, a labeled rink
    on the right; they stack on narrow screens. Built by rinkGuideHTML() in app.js.
    ===================================================================== */
 .ch-guide {
@@ -1293,7 +1355,7 @@ body[data-tone="dark"] .player-chip b, body[data-tone="red"] .player-chip b { co
 
 .card-modal.slang-modal { width: min(44rem, 96vw); }
 .slang-kicker { margin: 0 2.8rem 0.2rem 0 !important; font: 700 0.78rem var(--font-ui); letter-spacing: 0.04em; text-transform: uppercase; color: var(--accent-deep) !important; }
-.slang-modal .modal-head p { font-size: 0.95rem; max-width: 34rem; }
+.slang-modal .modal-head p { font-size: 0.95rem; max-width: 100%; }
 .slang-list { margin: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.9rem 1.4rem; }
 .slang-item { min-width: 0; }
 .slang-list dt { margin: 0 0 0.3rem; filter: drop-shadow(1px 2px 1.5px rgba(0, 31, 51, 0.3)); }
@@ -1315,7 +1377,7 @@ body[data-tone="dark"] .player-chip b, body[data-tone="red"] .player-chip b { co
 .slang-paper { background-color: var(--paper-fixed); color: var(--navy-fixed); }
 .slang-modal .modal-foot { margin-top: 1rem; }
 .slang-modal .modal-foot p { margin: 0; }
-@media (max-width: 560px) { .slang-list { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 600px) { .slang-list { grid-template-columns: minmax(0, 1fr); } }
 
 /* ---- footer ---- */
 .site-foot {
@@ -1375,11 +1437,6 @@ html { scroll-padding-top: var(--nav-h); }
 
 /* =====================================================================
    TYPE HIERARCHY
-   One place that sets how big, heavy and loud every kind of text is, in the manner of The Pudding's
-   visual essays: a clear ladder from headline down to footnote, so a reader can tell at a glance
-   what is a title, what is the one-line takeaway, what is reading text and what is a label.
-   These rules come last in the file, so they win over the sizes set earlier. Fonts are unchanged.
-
    The ladder, top to bottom:
      1. HEADLINE     Pressio, very large, tight.           h1, season years, section titles (h2)
      2. DEK          the first paragraph under a headline: larger and medium weight, the takeaway
@@ -1411,12 +1468,12 @@ html { scroll-padding-top: var(--nav-h); }
 .log-date, .lc-date { font-size: 0.68rem; font-variant-numeric: tabular-nums; }
 
 /* ---- the opening title block ---- */
-.hero-copy { max-width: 46rem; }
+.hero-copy { max-width: 75%; }
 .hero h1 { margin-bottom: 1.6rem; letter-spacing: -0.01em; }
-.hero-sub { max-width: 38rem; font-size: 1.125rem; line-height: 1.6; margin-bottom: 1.1rem; }
-.hero h1 + .hero-sub { font-size: var(--t-dek); line-height: 1.4; font-weight: 500; max-width: 40rem; }          /* 2. dek */
-.hero-lede { margin: 1.8rem 0; padding-left: 1.1rem; border-left: 6px solid var(--accent); max-width: 30rem; line-height: 1.1; }   /* pull quote */
-.hero-note { margin-top: 2rem; padding-top: 0.8rem; border-top: 1px solid var(--rule); max-width: 38rem; font-size: var(--t-note); line-height: 1.5; color: var(--muted); }   /* 4. note */
+.hero-sub { max-width: 75%; font-size: 1.125rem; line-height: 1.6; margin-bottom: 1.1rem; }
+.hero h1 + .hero-sub { font-size: var(--t-dek); line-height: 1.4; font-weight: 500; max-width: 75%; }          /* 2. dek */
+.hero-lede { margin: 1.8rem 0; padding-left: 1.1rem; border-left: 6px solid var(--accent); max-width: 75%; line-height: 1.1; }   /* pull quote */
+.hero-note { margin-top: 2rem; padding-top: 0.8rem; border-top: 1px solid var(--rule); max-width: 75%; font-size: var(--t-note); line-height: 1.5; color: var(--muted); }   /* 4. note */
 
 /* ---- the scrolling steps ---- */
 .step h2 { font-size: clamp(2.1rem, 3.6vw, 3rem); line-height: 1; letter-spacing: -0.005em; margin-bottom: 1.1rem; }
@@ -1455,3 +1512,177 @@ html { scroll-padding-top: var(--nav-h); }
   :root { --t-dek: 1.2rem; --t-body: 1.03rem; }
   .hero-lede { margin: 1.4rem 0; }
 }
+
+
+/* =====================================================================
+   SEASON STAGE LAYOUT (each season's pinned screen)
+   Four areas plus the timeline, one season at a time:
+     top left      .ch-head    the season's opening paragraph (stays put for the whole season)
+     top right     .ch-filter  "Filter fights by team" and the team logos
+     bottom left   .ch-fight   the two cards with the fight's details between them
+     bottom right  .ch-rink-wrap  the rink and the labels under it
+     far right     .ch-rail    the timeline, one dot per fight
+   Narrow, upright screens stack the areas instead (bottom of this block).
+   These rules come last in the file, so they win over the older chapter rules above.
+   ===================================================================== */
+.chapter > .ch-body > .ch-stage {
+  --rail-room: clamp(4.5rem, 7vw, 6.5rem);            /* room kept clear on the right for the timeline and its dates */
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  grid-template-rows: auto minmax(0, 1fr);
+  grid-template-areas: "head filter" "fight rink";
+  column-gap: clamp(1.5rem, 3vw, 3rem); row-gap: clamp(0.6rem, 2.5svh, 2rem);
+  align-items: center; justify-content: stretch;
+  padding: clamp(1rem, 5svh, 3rem) var(--rail-room) clamp(1rem, 4svh, 2.5rem) clamp(1rem, 2.8vw, 2.5rem);
+}
+.ch-stage > .ch-head { grid-area: head; align-self: start; padding: 0; }
+.ch-stage > .ch-filter { grid-area: filter; align-self: center; justify-self: start; }
+.ch-stage > .ch-fight { grid-area: fight; align-self: stretch; height: 100%; }
+.ch-stage > .ch-rink-wrap { grid-area: rink; justify-self: center; width: min(100%, max(11rem, calc((100svh - var(--nav-h) - 22rem) * 2.26))); }
+
+/* the season's opening paragraph: kicker, a big year, the lede, then the small note about the rink */
+.ch-stage .ch-kicker { margin: 0 0 0.35rem; }
+.ch-stage .ch-title { margin: 0; font-size: clamp(2.6rem, min(8vw, 12svh), 7.2rem); line-height: 0.88; }
+.ch-stage .ch-lede { margin: 0.7rem 0 0; max-width: 34rem; font-size: clamp(1rem, 0.85rem + 0.5vw, 1.3rem); line-height: 1.35; font-weight: 500; }
+.ch-stage .ch-lede-rink { margin: 0.8rem 0 0; max-width: 30rem; font-size: 0.85rem; line-height: 1.5; font-weight: 400; }
+
+/* the team filter, top right */
+.ch-filter-label { margin: 0 0 0.5rem; font: 700 0.95rem var(--font-ui); color: var(--ch-cream); }
+.ch-filter .ch-logos { justify-content: flex-start; }
+
+/* the timeline along the far right edge of the screen */
+.chapter .ch-rail { top: 17%; bottom: 10%; right: clamp(1rem, 2.5vw, 2.4rem); }
+
+/* cards and details fill the bottom left; layers sit on top of each other so they can crossfade */
+.ch-stage > .ch-fight { display: grid; align-items: stretch; justify-items: stretch; }
+.ch-fight-layer { grid-area: 1 / 1; min-width: 0; min-height: 0; display: flex; align-items: center; justify-content: flex-start; }
+.ch-fight-layer .ch-fight-inner { transform-origin: left center; justify-content: start; }
+
+/* SMOOTH SWAPS, slow and soft. The old fight simply fades away (no movement, so the two never jostle).
+   A beat later the new one fades in while its cards drift a short way in from their own sides and the details
+   settle from the direction you are scrolling (--dir, set by app.js). Easing is a long, gentle ease-out.
+   To make it slower or faster, change --swap-in (and --swap-out for the fade away). */
+.chapter { --swap-out: 0.38s; --swap-in: 1s; --swap-ease: cubic-bezier(0.33, 1, 0.68, 1); }
+.ch-fight-layer.is-leaving { pointer-events: none; animation: ch-leave var(--swap-out) ease-out both; }
+.ch-fight-layer.is-entering { animation: ch-fade-in var(--swap-in) ease-out 0.16s both; }
+.ch-fight-layer.is-entering .ch-card-a,
+.ch-fight-layer.is-entering .ch-card-b,
+.ch-fight-layer.is-entering .ch-info { will-change: transform, opacity; }
+.ch-fight-layer.is-entering .ch-card-a { animation: ch-card-in-a var(--swap-in) var(--swap-ease) 0.16s both; }
+.ch-fight-layer.is-entering .ch-card-b { animation: ch-card-in-b var(--swap-in) var(--swap-ease) 0.24s both; }
+.ch-fight-layer.is-entering .ch-info,
+.ch-fight-layer.is-entering .ch-intro { animation: ch-info-in var(--swap-in) var(--swap-ease) 0.2s both; }
+.ch-fight-layer.is-entering .ch-flag  { animation: ch-flag-in 0.55s cubic-bezier(0.2, 1.3, 0.4, 1) 0.75s both; }
+@keyframes ch-leave     { to { opacity: 0; } }
+@keyframes ch-fade-in   { from { opacity: 0; } }
+@keyframes ch-card-in-a { from { opacity: 0; transform: translateX(-0.7rem); } }
+@keyframes ch-card-in-b { from { opacity: 0; transform: translateX(0.7rem); } }
+@keyframes ch-info-in   { from { opacity: 0; transform: translateY(calc(var(--dir, 1) * 0.45rem)); } }
+@media (prefers-reduced-motion: reduce) {
+  .ch-fight-layer.is-leaving, .ch-fight-layer.is-entering, .ch-fight-layer.is-entering * { animation: none !important; }
+}
+
+/* short screens (laptops with toolbars, phones on their side): the note about the rink drops out */
+@media (max-height: 760px) {
+  .ch-stage .ch-lede-rink { display: none; }
+  .ch-stage .ch-title { font-size: clamp(2rem, min(7vw, 11svh), 5rem); }
+  .ch-stage .ch-lede { font-size: clamp(0.85rem, 0.7rem + 0.45vw, 1.05rem); margin-top: 0.4rem; }
+  .ch-stage > .ch-rink-wrap { width: min(100%, max(11rem, calc((100svh - var(--nav-h) - 13rem) * 2.26))); }
+}
+@media (max-height: 460px) {
+  .ch-stage .ch-lede { display: none; }
+  .ch-filter-label { display: none; }
+}
+/* a narrow bottom-left area (two-column layout only): the details column gives up some width so the two cards keep a usable size */
+@media (min-width: 701px) and (orientation: landscape), (min-width: 1001px) {
+  @container chfight (max-width: 640px) {
+    .chapter .ch-fight-inner {
+      --cw: clamp(3.4rem, min(11rem, calc((100cqh - 4.8rem) * 5 / 7), calc((100cqw - 11.5rem) / 2)), 11rem);
+      grid-template-columns: var(--cw) minmax(8rem, 13rem) var(--cw);
+      gap: 0.6rem;
+    }
+    .chapter .ch-facts { font-size: 0.76rem; gap: 0.2rem; }
+    .chapter .ch-meta { font-size: 0.8rem; }
+    .chapter .ch-badges span { font-size: 0.72rem; padding: 0.12rem 0.45rem; }
+    .chapter .ch-pmeta { display: none; }
+  }
+}
+
+/* narrow, upright screens: the areas stack (opening paragraph, rink, team filter, then the cards) */
+@media (max-width: 700px), (max-width: 1000px) and (orientation: portrait) {
+  .chapter > .ch-body > .ch-stage {
+    --rail-room: 2.4rem;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto auto auto minmax(0, 1fr);
+    grid-template-areas: "head" "rink" "filter" "fight";
+    row-gap: 0.5rem;
+    padding: 0.8rem var(--rail-room) 0.6rem 0.8rem;
+  }
+  .ch-stage .ch-title { font-size: clamp(1.8rem, 9vw, 3.2rem); }
+  .ch-stage .ch-lede { font-size: 0.85rem; margin-top: 0.3rem; }
+  .ch-stage .ch-lede-rink { display: none; }
+  .ch-stage > .ch-rink-wrap { width: min(100%, calc(24svh * 2.26)); }
+  .ch-stage > .ch-filter { justify-self: stretch; }
+  .ch-filter-label { display: none; }
+  .ch-filter .ch-logos { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; padding: 2px 0; }
+  .ch-fight-layer { justify-content: center; align-items: flex-start; }
+  .ch-fight-layer .ch-fight-inner { transform-origin: top center; }
+  .chapter .ch-rail { top: 30%; bottom: 8%; right: 0.85rem; }
+  .chapter .ch-tick-d { display: none; }   /* no room for dates beside the timeline here */
+}
+
+
+/* =====================================================================
+   JUMP TO SEASON (above the team filter in each season's pinned screen)
+   Same pill shape as the team filter. The season you are in is filled cream; "Skip to the analysis" is red.
+   ===================================================================== */
+.ch-jump { margin: 0 0 clamp(0.6rem, 2svh, 1.2rem); }
+.ch-jump-row { display: flex; flex-wrap: wrap; gap: 0.35rem; }
+.ch-jump-btn {
+  display: inline-flex; align-items: center;
+  padding: 0.25rem 0.75rem; border: 2px solid var(--ch-cream); border-radius: 999px;
+  color: var(--ch-cream); text-decoration: none;
+  font: 700 0.8rem var(--font-ui); font-variant-numeric: tabular-nums; white-space: nowrap;
+  transition: background 0.2s ease, color 0.2s ease;
+}
+.ch-jump-btn:hover { background: rgba(233, 224, 195, 0.18); }
+.ch-jump-btn[aria-current="true"] { background: var(--ch-cream); color: var(--ch-navy); }
+.ch-jump-skip { background: var(--ch-navy); border-color: var(--ch-navy); }
+.ch-jump-skip:hover { background: var(--ch-cream); border-color: var(--ch-cream); color: var(--ch-navy); }
+.ch-jump-btn:focus-visible { outline: 3px solid var(--ch-cream); outline-offset: 2px; }
+@media (max-height: 460px) { .ch-jump { margin-bottom: 0.4rem; } .ch-jump-btn { padding: 0.15rem 0.55rem; font-size: 0.72rem; } }
+@media (max-width: 700px), (max-width: 1000px) and (orientation: portrait) {
+  .ch-jump { margin-bottom: 0.35rem; }
+  .ch-jump-row { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; padding: 2px 0; }
+  .ch-jump-btn { padding: 0.18rem 0.6rem; font-size: 0.74rem; }
+}
+
+/* =====================================================================
+   STANLEY CUP LOGO in each season's recap
+   The drawn placeholder cup shows until images/<season>_Stanley-Cup.png loads; then the logo replaces it.
+   ===================================================================== */
+.ch-end { display: grid; grid-template-columns: minmax(0, 1fr) clamp(8rem, 17vw, 15rem); gap: clamp(1.5rem, 4vw, 4rem); align-items: start; }
+.ch-end-text { min-width: 0; }
+.ch-cup { position: relative; margin: 0; align-self: center; }
+.ch-cup-ph { display: block; width: 100%; height: auto; }
+.ch-cup-ph .cup-bowl, .ch-cup-ph .cup-band { fill: #e9e0c3; stroke: var(--navy-fixed); stroke-width: 2.5; }
+.ch-cup-ph .cup-rim { fill: #c9bf9f; stroke: var(--navy-fixed); stroke-width: 2.5; }
+.ch-cup-ph .cup-line { fill: none; stroke: var(--navy-fixed); stroke-width: 1.2; opacity: 0.45; }
+.ch-cup-img { display: none; width: 100%; height: auto; }
+.ch-cup-tag { position: absolute; left: 50%; bottom: -0.2rem; transform: translateX(-50%) rotate(-2deg); padding: 0.15rem 0.6rem; background: var(--navy-fixed); color: #f4eedb; font: 700 0.7rem var(--font-ui); white-space: nowrap; border-radius: 2px; }
+.ch-cup.has-logo .ch-cup-ph, .ch-cup.has-logo .ch-cup-tag { display: none; }
+.ch-cup.has-logo .ch-cup-img { display: block; }
+@media (max-width: 700px) {
+  .ch-end { grid-template-columns: minmax(0, 1fr); }
+  .ch-cup { order: -1; width: 7rem; }
+}
+
+/* =====================================================================
+   TEAMS RINK: solid ice-colored disc behind every logo
+   Faded (unpicked) logos and logos mid-flip sit on a solid disc the color of the ice, so the rink lines
+   never show through them. The fade now applies to the logo itself, not to the disc behind it.
+   ===================================================================== */
+.rink-team::before { content: ""; position: absolute; inset: 0; border-radius: 50%; background: var(--aqua); }
+.rink-team .flip { transition: opacity 0.25s ease; }
+.rink-teams.has-pick .rink-team[aria-pressed="false"] { opacity: 1; }
+.rink-teams.has-pick .rink-team[aria-pressed="false"] .flip { opacity: 0.4; }

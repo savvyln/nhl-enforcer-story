@@ -527,15 +527,17 @@ function buildClock() {
   svg.attr("viewBox", `0 0 ${W} ${H}`);
   const x = d3.scaleLinear().domain([0, 20]).range([m.l, W - m.r]);
   const laneTop = i => m.t + i * laneH, laneBase = i => laneTop(i) + laneH - 14;
+  // Periods read like a y axis: 1st period on the bottom row, 3rd period on top.
+  const laneOf = per => 3 - per;
 
   [0, 1, 2].forEach(i => {
     svg.append("rect").attr("class", "lane-bg").attr("x", m.l).attr("y", laneTop(i) + 2).attr("width", W - m.l - m.r).attr("height", laneH - 4);
-    svg.append("text").attr("class", "lane-label").attr("x", m.l - 10).attr("y", laneBase(i) - 4).attr("text-anchor", "end").text(`${ord(i + 1)} period`);
+    svg.append("text").attr("class", "lane-label").attr("x", m.l - 10).attr("y", laneBase(i) - 4).attr("text-anchor", "end").text(`${ord(3 - i)} period`);
     svg.append("line").attr("class", "lane-line").attr("x1", m.l).attr("x2", W - m.r).attr("y1", laneBase(i)).attr("y2", laneBase(i));
   });
   // Final four minutes of regulation.
-  svg.append("rect").attr("class", "final-band").attr("x", x(16)).attr("y", laneTop(2) + 2).attr("width", x(20) - x(16)).attr("height", laneH - 4);
-  svg.append("text").attr("class", "band-label").attr("x", x(16) + 6).attr("y", laneTop(2) + 18).text("Last 4 minutes");
+  svg.append("rect").attr("class", "final-band").attr("x", x(16)).attr("y", laneTop(laneOf(3)) + 2).attr("width", x(20) - x(16)).attr("height", laneH - 4);
+  svg.append("text").attr("class", "band-label").attr("x", x(16) + 6).attr("y", laneTop(laneOf(3)) + 18).text("Last 4 minutes");
 
   svg.append("g").attr("class", "axis").attr("transform", `translate(0,${H - m.b + 4})`)
     .call(d3.axisBottom(x).tickValues([0, 5, 10, 15, 20]).tickSizeOuter(0));
@@ -544,7 +546,7 @@ function buildClock() {
   // Stack dots that would overlap so every fight stays visible.
   const placed = [];
   [...DATA.fights].sort((a, b) => a.sec - b.sec).forEach(f => {
-    const lane = f.per - 1, px = x(f.sec / 60);
+    const lane = laneOf(f.per), px = x(f.sec / 60);
     let level = 0;
     while (placed.some(p => p.lane === lane && p.level === level && Math.abs(p.px - px) < 2 * R + 2)) level++;
     placed.push({ f, lane, px, level, py: laneBase(lane) - R - level * (2 * R + 2) });
@@ -669,8 +671,8 @@ function renderLog() {
    the viewport, its matching view fades in on the sticky panel.
    --------------------------------------------------------------------- */
 const VIEWS = [
-  { id: "decline",  title: "Playoff fights per season, one dot per fight", enter: enterDecline },
-  { id: "rink",     title: "Every team that fought, on the ice" },
+  { id: "decline",  title: "Playoff fights per season", enter: enterDecline },
+  { id: "rink",     title: "Every team that fought" },
   { id: "mirage",   title: "Four well-known fighters, five playoff runs" },
   { id: "regulars", title: "Who fights: ice time against penalty minutes" },
   { id: "clock",    title: "When in the game fights break out" },
@@ -769,29 +771,32 @@ function initIntro() {
 /* ---------------------------------------------------------------------
    EASTER EGG: FIGHT SLANG
    The puck button in the corner of the intro opens a pop-up glossary of hockey fight slang.
-   To add, remove or reword a term, edit SLANG. "tape" picks the strip color (see .slang-list in styles.css):
+   To add, remove or reword a term, edit SLANG. The pop-up always lists the terms in alphabetical order,
+   so a new term can go anywhere in the list. "tape" picks the strip color (see .slang-list in styles.css):
    navy, aqua, cream, red, deep or paper.
    --------------------------------------------------------------------- */
 const SLANG = [
-  { term: "Fight", tape: "navy", def: "The plain word. Two players drop their gloves and throw punches, and each one sits for a five-minute major penalty." },
-  { term: "Dance", tape: "aqua", def: "A fight, usually a willing one. Asking someone to dance is inviting them to fight, and the two fighters are dance partners." },
-  { term: "Tilt", tape: "cream", def: "A fight, most often a good, evenly matched one." },
-  { term: "Scrap", tape: "deep", def: "A short, scrappy fight." },
-  { term: "Donnybrook", tape: "paper", def: "A wild brawl, often with more than two players in it. The word comes from Donnybrook Fair in Dublin, which was known for its brawling." },
-  { term: "Trading blows", tape: "red", def: "Both fighters landing punches back and forth, not just wrestling for a grip." },
-  { term: "Drop the mitts", tape: "navy", def: "To throw your gloves to the ice and fight. Mitts are gloves. Also said as drop the gloves." },
-  { term: "Fisticuffs", tape: "aqua", def: "An old-fashioned word for a fist fight that hockey broadcasters still love." },
-  { term: "Have a go", tape: "cream", def: "To fight. \u201cWanna go?\u201d is the standard invitation." },
-  { term: "Puttin\u2019 on the foil", tape: "deep", def: "Getting ready to fight. It comes from the 1977 movie Slap Shot, where the Hanson brothers wrap their knuckles in tinfoil before a game." },
-  { term: "Snarl", tape: "paper", def: "A knot of shoving, jawing players after the whistle. Not every snarl turns into a fight." },
+  { term: "Dance", tape: "navy", def: "A fight, usually a willing one. Asking someone to dance is inviting them to fight, and the two fighters are dance partners." },
+  { term: "Donnybrook", tape: "aqua", def: "A wild brawl, often with more than two players in it. The word comes from Donnybrook Fair in Dublin, which was known for its brawling." },
+  { term: "Drop the mitts", tape: "cream", def: "To throw your gloves to the ice and fight. Mitts are gloves. Also said as drop the gloves." },
+  { term: "Enforcer", tape: "red", def: "A player whose main job is to fight and protect teammates. Also called a heavyweight, tough guy, goon or policeman." },
+  { term: "Fight", tape: "paper", def: "The plain word. Two players drop their gloves and throw punches, and each one sits for a five-minute major penalty." },
+  { term: "Fisticuffs", tape: "navy", def: "An old-fashioned word for a fist fight that hockey broadcasters still love." },
+  { term: "Have a go", tape: "aqua", def: "To fight. \u201cWanna go?\u201d is the standard invitation." },
+  { term: "Instigator", tape: "cream", def: "The player who starts a fight. In this story it means who started it as seen on HockeyFights.com, not the official instigator penalty." },
   { term: "Line brawl", tape: "red", def: "Every skater on the ice pairs off at the same time. This story flags those fights as a full line brawl." },
-  { term: "Enforcer", tape: "navy", def: "A player whose main job is to fight and protect teammates. Also called a heavyweight, tough guy, goon or policeman." },
-  { term: "Instigator", tape: "aqua", def: "The player who starts a fight. In this story it means who started it as seen on HockeyFights.com, not the official instigator penalty." }
+  { term: "Puttin\u2019 on the foil", tape: "paper", def: "Getting ready to fight. It comes from the 1977 movie Slap Shot, where the Hanson brothers wrap their knuckles in tinfoil before a game." },
+  { term: "Scrap", tape: "navy", def: "A short, scrappy fight." },
+  { term: "Snarl", tape: "aqua", def: "A knot of shoving, jawing players after the whistle. Not every snarl turns into a fight." },
+  { term: "Tilt", tape: "cream", def: "A fight, most often a good, evenly matched one." },
+  { term: "Trading blows", tape: "red", def: "Both fighters landing punches back and forth, not just wrestling for a grip." }
 ];
 function initSlang() {
   const btn = $("#slang-egg"), modal = $("#slang-modal"), list = $("#slang-list");
   if (!btn || !modal || !list) return;
-  list.innerHTML = SLANG.map(s => `<div class="slang-item"><dt><span class="slang-tape slang-${s.tape}">${esc(s.term)}</span></dt><dd>${esc(s.def)}</dd></div>`).join("");
+  // alphabetical, ignoring capitals and accents
+  const sorted = [...SLANG].sort((x, y) => x.term.localeCompare(y.term, "en", { sensitivity: "base" }));
+  list.innerHTML = sorted.map(s => `<div class="slang-item"><dt><span class="slang-tape slang-${s.tape}">${esc(s.term)}</span></dt><dd>${esc(s.def)}</dd></div>`).join("");
   btn.addEventListener("click", () => {
     hideTip();
     if (typeof modal.showModal === "function") modal.showModal(); else modal.setAttribute("open", "");
@@ -888,7 +893,7 @@ document.addEventListener("click", e => {
 });
 
 /* ---------------------------------------------------------------------
-   SEASON CHAPTERS (between the card deck and the first scrolly step)
+   SEASON CHAPTERS (between the rink guide and the first scrolly step)
    One chapter per season. A pinned rink shows each fight as a dot in the zone where it happened;
    scrolling moves through the season's fights in date order. The newest dot is red, earlier ones
    turn gray, and the two fighters' cards slide in beside the fight's details.
@@ -1062,6 +1067,51 @@ function buildChapters() {
   CHAPTER_SEASONS.forEach(wireChapter);
 }
 
+// STANLEY CUP LOGO in each season's recap. Save one PNG per season in the images folder, named
+//   images/<season>_Stanley-Cup.png       for example  images/2021-22_Stanley-Cup.png
+// (same season prefix as the trading cards). Until a season's file is there, a drawn placeholder cup shows.
+const CUP_IMG = season => `images/${season}_Stanley-Cup.png`;
+const CUP_PLACEHOLDER = `<svg class="ch-cup-ph" viewBox="0 0 120 170" aria-hidden="true" focusable="false">
+    <path class="cup-bowl" d="M20 14 H100 Q100 46 72 52 L72 60 H48 L48 52 Q20 46 20 14 Z"/>
+    <rect class="cup-band" x="44" y="60" width="32" height="10" rx="2"/>
+    <rect class="cup-band" x="38" y="70" width="44" height="14" rx="2"/>
+    <rect class="cup-band" x="32" y="84" width="56" height="18" rx="2"/>
+    <rect class="cup-band" x="26" y="102" width="68" height="22" rx="2"/>
+    <rect class="cup-band" x="20" y="124" width="80" height="30" rx="3"/>
+    <path class="cup-line" d="M26 136 H94 M26 146 H94 M32 92 H88 M38 112 H82"/>
+    <ellipse class="cup-rim" cx="60" cy="14" rx="40" ry="6"/>
+  </svg>`;
+function cupFigure(season) {
+  const cup = CUP[season];
+  return `<figure class="ch-cup">
+      ${CUP_PLACEHOLDER}
+      <img class="ch-cup-img" src="${CUP_IMG(season)}" alt="${season} Stanley Cup logo. ${esc(TEAMS[cup] || cup)} won the Cup." loading="lazy"
+        onload="this.closest('.ch-cup').classList.add('has-logo')" onerror="this.remove()">
+      <figcaption class="ch-cup-tag">Cup logo coming</figcaption>
+    </figure>`;
+}
+
+// JUMP TO SEASON: a row of season buttons in each season's pinned screen, above the team filter, for readers
+// who know how the story works and want to move fast. The season you are in is filled in. "Skip to the
+// analysis" goes past the seasons to the first chart section ("The Icebreaker").
+function jumpHTML(season) {
+  const seasons = CHAPTER_SEASONS.filter(s => DATA.fights.some(f => f.s === s));
+  const uid = "ch" + season.slice(2, 4) + season.slice(5);
+  return `<nav class="ch-jump" aria-labelledby="${uid}-jump-label">
+        <p class="ch-filter-label" id="${uid}-jump-label">Jump to season:</p>
+        <div class="ch-jump-row">${seasons.map(s => `<a class="ch-jump-btn" href="#chapter-${s}"${s === season ? ' aria-current="true"' : ""}>${s}</a>`).join("")}<a class="ch-jump-btn ch-jump-skip" href="#s1">Skip to the analysis</a></div>
+      </nav>`;
+}
+// Long trips jump; short ones glide (and nothing glides for readers who ask for less motion).
+document.addEventListener("click", e => {
+  const a = e.target.closest(".ch-jump a"); if (!a) return;
+  const target = $(a.getAttribute("href")); if (!target) return;
+  e.preventDefault();
+  const top = target.getBoundingClientRect().top + scrollY - ($("#site-nav")?.offsetHeight || 0);
+  const far = Math.abs(top - scrollY) > innerHeight * 2.5 || REDUCE;
+  window.scrollTo({ top, behavior: far ? "instant" : "smooth" });
+});
+
 function chapterHTML(season) {
   const fights = DATA.fights.filter(f => f.s === season);
   if (!fights.length) return "";
@@ -1076,36 +1126,46 @@ function chapterHTML(season) {
       <li class="${t === cup ? "is-cup" : ""}"><span class="ch-bar-team"><img src="${LOGO_URL(t)}" alt="" width="22" height="22" loading="lazy">${t}</span>
         <span class="ch-bar"><span style="width:${(c / most) * 100}%"></span></span><span class="ch-bar-n">${c}</span></li>`).join("");
   const logos = ranked.map(([t, c]) => `<button type="button" class="ch-logo" data-team="${t}" aria-pressed="false" aria-label="${esc(TEAMS[t] || t)}, ${c} fight${c === 1 ? "" : "s"}. Show only their fights."><img src="${LOGO_URL(t)}" alt="" width="30" height="30" loading="lazy"><span>${c}</span></button>`).join("");
+  // THE PINNED STAGE (one screen, laid out in four areas plus the timeline, see SEASON STAGE LAYOUT in styles.css):
+  //   top left: the season's opening paragraph        top right: the team filter
+  //   bottom left: the two cards and the details      bottom right: the rink
+  //   far right edge: the timeline
   return `<section class="chapter" id="chapter-${season}" data-season="${season}" aria-labelledby="${uid}-title" style="--n:${fights.length}">
-  <header class="ch-head">
-    <p class="ch-kicker">Season ${nth} of ${DATA.seasons.length}</p>
-    <h2 class="ch-title" id="${uid}-title">${season}</h2>
-    <p class="ch-lede">${fights.length} fight${fights.length === 1 ? "" : "s"}. Scroll to walk through them one at a time, or jump to a date on the timeline. Click any card to see every fight that player was in.</p>
-    <p class="ch-lede ch-lede-rink">On the rink, the home team's end is always on the left and the away team's end is always on the right. The sides stay put even though the teams switch ends at each intermission. <a href="#rink-guide">How to read the rink</a></p>
-  </header>
   <div class="ch-body">
     <div class="ch-stage">
-      <p class="ch-year" aria-hidden="true">${season}</p>
+      <header class="ch-head">
+        <p class="ch-kicker">Season ${nth} of ${DATA.seasons.length}</p>
+        <h2 class="ch-title" id="${uid}-title">${season}</h2>
+        <p class="ch-lede">${fights.length} fight${fights.length === 1 ? "" : "s"}. Scroll to walk through them one at a time, or jump to a date on the timeline. Click any card to see every fight that player was in.</p>
+        <p class="ch-lede ch-lede-rink">On the rink, the home team's end is always on the left and the away team's end is always on the right. The sides stay put even though the teams switch ends at each intermission. <a href="#rink-guide">How to read the rink</a></p>
+      </header>
+      <div class="ch-filter">
+        ${jumpHTML(season)}
+        <p class="ch-filter-label" id="${uid}-filter-label">Filter fights by team:</p>
+        <div class="ch-logos" role="group" aria-labelledby="${uid}-filter-label">${logos}</div>
+      </div>
+      <div class="ch-fight" id="${uid}-fight"></div>
       <div class="ch-rink-wrap">
         ${chapterRinkSVG(uid)}
         <p class="ch-zones" id="${uid}-zones" aria-hidden="true"><span><b>&larr; Home end</b><small>Home team defends this net</small></span><span><b>Neutral zone</b><small>Sides stay fixed all game</small></span><span><b>Away end &rarr;</b><small>Away team defends this net</small></span></p>
       </div>
-      <div class="ch-fight" id="${uid}-fight"></div>
-      <div class="ch-logos" role="group" aria-label="Show only one team's fights">${logos}</div>
       <nav class="ch-rail" id="${uid}-rail" aria-label="Fights this season, by date"></nav>
       <p class="sr-only" id="${uid}-status" aria-live="polite"></p>
     </div>
     <ol class="ch-beats">${fights.map((f, i) => `<li class="ch-beat" data-i="${i}"><span class="sr-only">Fight ${i + 1} of ${fights.length}: ${esc(f.p1)} vs. ${esc(f.p2)}, ${fmtDate(f.date)}</span></li>`).join("")}</ol>
   </div>
   <footer class="ch-end">
-    <p class="ch-kicker">End of ${season}</p>
-    <h3 class="ch-end-title">${esc(TEAMS[cup] || cup)} won the Cup</h3>
-    <dl class="ch-end-stats">
-      <div><dt>Cup winner's fights</dt><dd>${cupFights}</dd></div>
-      <div><dt>Most fights by one team</dt><dd>${most} <small>${leaders.join(", ")}</small></dd></div>
-      <div><dt>Fights this season</dt><dd>${fights.length}</dd></div>
-    </dl>
-    <ul class="ch-bars" aria-label="Fights by team, ${season}">${bars}</ul>
+    <div class="ch-end-text">
+      <p class="ch-kicker">End of ${season}</p>
+      <h3 class="ch-end-title">${esc(TEAMS[cup] || cup)} won the Cup</h3>
+      <dl class="ch-end-stats">
+        <div><dt>Cup winner's fights</dt><dd>${cupFights}</dd></div>
+        <div><dt>Most fights by one team</dt><dd>${most} <small>${leaders.join(", ")}</small></dd></div>
+        <div><dt>Fights this season</dt><dd>${fights.length}</dd></div>
+      </dl>
+      <ul class="ch-bars" aria-label="Fights by team, ${season}">${bars}</ul>
+    </div>
+    ${cupFigure(season)}
   </footer>
 </section>`;
 }
@@ -1166,22 +1226,21 @@ function wireChapter(season) {
     if (team) { const first = fights.findIndex(f => involves(f, team)); if (first >= 0 && !(active >= 0 && involves(fights[active], team))) jump(first); }
   }));
 
-  // Safety net: if the cards and details are still taller than the room left for them, shrink them to fit
-  // rather than let them run into the team logos.
+  // Safety net: if the cards and details are bigger than the room left for them, shrink them to fit.
   function fitFight() {
-    const inner = $(".ch-fight-inner", fightEl);
+    const inner = $(".ch-fight-layer:last-child .ch-fight-inner", fightEl);
     if (!inner) return;
     inner.style.transform = "";
-    const h = inner.offsetHeight, room = fightEl.clientHeight;
-    if (room > 0 && h > room) inner.style.transform = `scale(${(room / h).toFixed(3)})`;
+    const k = Math.min(1, fightEl.clientHeight / inner.offsetHeight || 1, fightEl.clientWidth / inner.offsetWidth || 1);
+    if (k < 1) inner.style.transform = `scale(${k.toFixed(3)})`;
   }
 
   function cardArt(f, side) {
     const c = cardFor(f, side);
-    return c.img ? `<div class="tcard-art"><img class="tcard-img" src="${esc(c.img)}" alt="${esc(cardAlt(c, f.s))}"></div>` : placeholderCard(c);
+    return c.img ? `<div class="tcard-art"><img class="tcard-img" src="${esc(c.img)}" alt="${esc(cardAlt(c, f.s))}" decoding="async"></div>` : placeholderCard(c);
   }
-  function renderFight(i) {
-    if (i < 0) { fightEl.innerHTML = `<p class="ch-intro">Scroll to begin. Each fight appears on the rink in the zone where it happened.<span>Home end on the left, away end on the right, in every period.</span></p>`; return; }
+  function fightHTML(i) {
+    if (i < 0) return `<p class="ch-intro">Scroll to begin. Each fight appears on the rink in the zone where it happened.<span>Home end on the left, away end on the right, in every period.</span></p>`;
     const f = fights[i], ins = instigatorSide(f), win = norm(f.w) === norm(f.p1) ? 1 : 2;
     const cardCol = side => {
       const c = cardFor(f, side), bits = [TEAMS[c.team] || c.team, POS[c.pos] || c.pos, c.num ? "#" + c.num : ""].filter(Boolean).join(" \u00b7 ");
@@ -1192,7 +1251,7 @@ function wireChapter(season) {
       </article>`;
     };
     const gameWinner = f.gw && !f.gwx ? `<div><dt>Game winner</dt><dd>${esc(TEAMS[String(f.gw).toUpperCase()] || f.gw)}</dd></div>` : "";
-    fightEl.innerHTML = `<div class="ch-fight-inner enter">
+    return `<div class="ch-fight-inner">
       ${cardCol(1)}
       <div class="ch-info">
         ${f.brawl ? `<p class="ch-flag">Full line brawl</p>` : ""}
@@ -1209,12 +1268,50 @@ function wireChapter(season) {
       </div>
       ${cardCol(2)}
     </div>`;
-    $(".ch-open", fightEl).addEventListener("click", () => openFightCard(f));
-    fitFight();
-    $$(".ch-card", fightEl).forEach((el, k) => {
-      const img = $("img.tcard-img", el);
-      if (img) img.addEventListener("error", () => { img.closest(".tcard-art").outerHTML = placeholderCard(cardFor(f, k + 1)); });
+  }
+  // SMOOTH SWAPS. The old fight is no longer wiped out and redrawn in one go (that was the flicker). Instead:
+  //  1. the new fight is built off screen and its card pictures are decoded first (up to a quarter second),
+  //     so a card never shows blank and then pops in;
+  //  2. the new fight fades in over the old one while the old one fades out (a crossfade), and
+  //  3. when the reader scrolls quickly past several fights, only the one they stop on is drawn.
+  let token = 0, drawn = -2, timer = 0;
+  function showFight(i) {
+    const my = ++token, dir = i >= drawn ? 1 : -1;
+    drawn = i;
+    const layer = document.createElement("div");
+    layer.className = "ch-fight-layer";
+    layer.style.setProperty("--dir", dir);
+    layer.innerHTML = fightHTML(i);
+    const f = fights[i];
+    if (f) {
+      $(".ch-open", layer).addEventListener("click", () => openFightCard(f));
+      $$(".ch-card", layer).forEach((el, k) => {
+        const img = $("img.tcard-img", el);
+        if (img) img.addEventListener("error", () => { img.closest(".tcard-art").outerHTML = placeholderCard(cardFor(f, k + 1)); });
+      });
+    }
+    const imgs = $$("img", layer);
+    const ready = imgs.length
+      ? Promise.race([Promise.all(imgs.map(im => (im.decode ? im.decode().catch(() => {}) : null))), new Promise(r => setTimeout(r, 250))])
+      : Promise.resolve();
+    ready.then(() => {
+      if (my !== token) return;                    // a newer fight was asked for in the meantime
+      $$(".ch-fight-layer", fightEl).forEach(old => {
+        old.classList.remove("is-entering");
+        old.classList.add("is-leaving");
+        old.style.setProperty("--dir", dir);
+        old.setAttribute("aria-hidden", "true"); old.inert = true;
+        setTimeout(() => old.remove(), REDUCE ? 0 : 450);   // a little after the fade-out (--swap-out) ends
+      });
+      if (!REDUCE) layer.classList.add("is-entering");
+      fightEl.appendChild(layer);
+      fitFight();
     });
+  }
+  function renderFight(i) {
+    clearTimeout(timer);
+    // the first draw is immediate; later ones wait a moment for the scrolling to settle
+    timer = setTimeout(() => showFight(i), drawn === -2 ? 0 : 140);
   }
 
   function update() {
@@ -1262,8 +1359,13 @@ function wireChapter(season) {
 }
 
 /* ---------------------------------------------------------------------
-   CARD DECK (the stacked cards between the title and the first step)
-   state.a is the index of the front card. For every card, d = its index minus state.a:
+   CARD DECK ("Meet the fighters", the last section before the footer)
+   Two views, switched by the Row / Deck toggle (mode). The page opens in the Row view.
+     "row"   every card side by side in one sideways-scrolling row; the picked card is raised
+     "deck"  the stacked, fanned cards described below
+   In both, state.a is the picked card: the front of the deck, or the raised card in the row. The slider,
+   arrow buttons, keyboard and Shuffle all move state.a, so the two views always agree on who is picked.
+   In the deck, for every card, d = its index minus state.a:
      d = 0          the front card (draggable)
      d = 1 to 4     fanned behind it, up and to the left, each a little more tilted
      d > 4          tucked under the fan, invisible
@@ -1310,12 +1412,29 @@ function buildDeck() {
 
   const range = $("#deck-range"), prev = $("#deck-prev"), next = $("#deck-next");
   const count = $("#deck-count"), nameEl = $("#deck-name"), metaEl = $("#deck-meta");
+  const section = $("#deck"), toggle = $("#deck-toggle"), shuffleBtn = $("#deck-shuffle"), hintText = $("#deck-hint-text");
   range.max = String(n - 1);
   const state = { a: 0, dir: {} };   // dir[i] is the side (-1 left, +1 right) card i was thrown to
+  let mode = section.classList.contains("is-row") ? "row" : "deck";   // the page opens in the Row view (class="deck is-row" in index.html)
+  const HINT = {
+    deck: "Drag a card off the stack, click one in the fan, or use the slider. Click the top card to see all their fights.",
+    row: "Scroll the row, click a card to pick it, or use the slider. Click the picked card to see all their fights."
+  };
+  const LABEL = {
+    deck: "Trading cards, stacked. Drag a card away, use the left and right arrow keys, or use the slider below.",
+    row: "Trading cards in a row. Use the left and right arrow keys or the slider below to pick a card."
+  };
 
   function render() {
     const a = state.a;
     cards.forEach((el, i) => {
+      if (mode === "row") {          // row: every card is shown; the picked one is raised (CSS does the rest)
+        el.style.opacity = ""; el.style.zIndex = "";
+        el.classList.toggle("is-front", i === a);
+        el.classList.remove("is-out");
+        el.setAttribute("aria-hidden", String(i !== a));
+        return;
+      }
       const d = i - a;
       let f, op, z;
       if (d >= 0) {
@@ -1346,11 +1465,55 @@ function buildDeck() {
     nameEl.textContent = c.name;
     metaEl.textContent = [TEAMS[c.team] || c.team, seasonOf(ids[a]), POS[c.pos] || c.pos].filter(Boolean).join(" \u00b7 ");
   }
-  const go = i => { state.a = Math.max(0, Math.min(n - 1, i)); render(); };
+  // In the row, keep the picked card in the middle of the visible stretch.
+  function centerPicked(smooth) {
+    const el = cards[state.a];
+    list.scrollTo({ left: el.offsetLeft - (list.clientWidth - el.offsetWidth) / 2, behavior: smooth && !REDUCE ? "smooth" : "auto" });
+  }
+  const go = (i, smooth = true) => {
+    state.a = Math.max(0, Math.min(n - 1, i));
+    render();
+    if (mode === "row") centerPicked(smooth);
+  };
+
+  // DECK / ROW toggle
+  function setMode(m) {
+    if (m === mode) return;
+    mode = m;
+    section.classList.toggle("is-row", m === "row");
+    $$("button", toggle).forEach(b => b.setAttribute("aria-pressed", String(b.dataset.mode === m)));
+    hintText.textContent = HINT[m];
+    stage.setAttribute("aria-label", LABEL[m]);
+    render();
+    if (m === "row") centerPicked(false);
+  }
+  toggle.addEventListener("click", e => { const b = e.target.closest("button[data-mode]"); if (b) setMode(b.dataset.mode); });
+
+  // SHUFFLE: pick any other card at random, bring it up, and give it a little pop so the change is easy to see.
+  shuffleBtn.addEventListener("click", () => {
+    if (n < 2) return;
+    let i = Math.floor(Math.random() * (n - 1));
+    if (i >= state.a) i++;                                   // never the card already picked
+    go(i);
+    shuffleBtn.classList.remove("is-spinning"); void shuffleBtn.offsetWidth; shuffleBtn.classList.add("is-spinning");
+    const el = cards[i];
+    el.classList.remove("is-shuffled"); void el.offsetWidth; el.classList.add("is-shuffled");
+    setTimeout(() => el.classList.remove("is-shuffled"), 900);
+  });
+
+  // Row view: click a card to pick it; click the picked card to open that player's fights.
+  list.addEventListener("click", e => {
+    if (mode !== "row") return;
+    const li = e.target.closest(".deck-card"); if (!li) return;
+    const i = +li.dataset.i;
+    if (i === state.a) openFighter({ id: ids[i], ...DATA.cards[ids[i]] });
+    else go(i);
+  });
 
   // Dragging. Pull the front card away: past 30% of its width, or a quick flick, throws it.
   let drag = null;
   stage.addEventListener("pointerdown", e => {
+    if (mode !== "deck") return;     // the row scrolls instead of dragging
     const li = e.target.closest(".deck-card");
     if (!li || (e.pointerType === "mouse" && e.button !== 0)) return;
     const i = +li.dataset.i, d = i - state.a;
