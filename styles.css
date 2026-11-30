@@ -461,7 +461,7 @@ html { scroll-behavior: smooth; }
   line-height: 1rem;
   margin: 0 0 0;
   padding-top: 10rem;
-  padding-bottom: 10rem;
+  padding-bottom: 1rem;
 }
 /* numbered disc */
 .step h2::before {
