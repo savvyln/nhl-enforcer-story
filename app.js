@@ -747,6 +747,36 @@ function initIntro() {
   // 2. Start on the next frame, once the discs above are in the page.
   requestAnimationFrame(() => intro.classList.add("play"));
 
+  // 2b. Shoot the puck: click it and it slides up the ice into the far net. The net ripples, GOAL! flashes,
+  //     then the puck resets so it can be shot again. Works with reduced motion too (the slide is just instant).
+  const hit = $("#puck-hit"), puckEl = $(".drop-puck", intro), shadow = $(".drop-shadow", intro), netEl = $(".bd-net", intro), flash = $("#goal-flash");
+  if (hit && puckEl && shadow && netEl && body) {
+    let goals = 0;
+    hit.addEventListener("click", () => {
+      const p = puckEl.getBoundingClientRect(), n = netEl.getBoundingClientRect();
+      const dx = n.left + n.width / 2 - (p.left + p.width / 2), dy = n.top + n.height * 0.6 - (p.top + p.height / 2);
+      const sc = Math.max(0.08, (n.width * 0.35) / p.width), ms = REDUCE ? 1 : 750;
+      hit.disabled = true; intro.classList.add("shot");
+      const fly = el => el.animate([
+        { transform: "translate(0,0) scale(1)", opacity: 1 },
+        { transform: `translate(${dx}px,${dy}px) scale(${sc})`, opacity: 1, offset: 0.9 },
+        { transform: `translate(${dx}px,${dy}px) scale(${sc * 0.8})`, opacity: 0 }
+      ], { duration: ms, easing: "cubic-bezier(0.3, 0.1, 0.5, 1)", fill: "forwards" });
+      const anims = [fly(puckEl), fly(shadow), body.animate([{ rotate: "0deg" }, { rotate: "900deg" }], { duration: ms, easing: "ease-out", fill: "forwards" })];
+      anims[0].onfinish = () => {
+        goals++; flash.textContent = goals > 1 ? `Goal! x${goals}` : "Goal!";
+        flash.classList.remove("on"); void flash.offsetWidth; flash.classList.add("on");
+        if (!REDUCE) $$(".bd-net, .bd-mesh, .bd-frame", intro).forEach(el => el.animate(
+          [{ transform: "scale(1)" }, { transform: "scale(1.1, 0.92)" }, { transform: "scale(0.97, 1.04)" }, { transform: "scale(1)" }], 550));
+        setTimeout(() => {
+          anims.forEach(a => a.cancel());
+          [puckEl, shadow].forEach(el => el.animate([{ opacity: 0 }, { opacity: 1 }], 400));
+          hit.disabled = false;
+        }, 1300);
+      };
+    });
+  }
+
   // 3. Parallax. Skipped for visitors who ask for reduced motion.
   if (REDUCE) return;
   let mx = 0, my = 0, queued = false;
